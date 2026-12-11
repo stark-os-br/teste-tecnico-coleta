@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Pessoa da agência que usa o painel.
+model User {
+  id      String   @id
+  name    String
+  /// admin | gestor
+  role    String
+  /// Chave de acesso à API do painel (simplificação do login para o teste).
+  apiKey  String   @unique
+  clients Client[]
+}
+
+/// Cliente da agência (uma clínica / um médico). Pertence à carteira de um gestor.
+model Client {
+  id        String    @id
+  name      String
+  managerId String
+  manager   User      @relation(fields: [managerId], references: [id])
+  accounts  Account[]
+}
+
+/// Conta do cliente na rede social, conectada via OAuth.
+model Account {
+  id              String           @id
+  clientId        String
+  client          Client           @relation(fields: [clientId], references: [id])
+  handle          String
+  externalId      String           @unique
+  token           String
+  refreshToken    String
+  lastCollectedAt DateTime?
+  snapshots       MetricSnapshot[]
+}
+
+/// Métricas de uma conta em um dia.
+model MetricSnapshot {
+  id          String   @id @default(cuid())
+  accountId   String
+  account     Account  @relation(fields: [accountId], references: [id])
+  date        DateTime @db.Date
+  followers   Int
+  reach       Int
+  impressions Int
+  createdAt   DateTime @default(now())
+}

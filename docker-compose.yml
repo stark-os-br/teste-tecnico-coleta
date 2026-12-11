@@ -1,0 +1,21 @@
+name: stark-coleta
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: coleta
+      POSTGRES_PASSWORD: coleta
+      POSTGRES_DB: coleta
+    ports:
+      - "55432:5432"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "56379:6379"
+
+  socialgraph:
+    build: ./mock
+    ports:
+      - "4010:4010"
